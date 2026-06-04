@@ -1,0 +1,8 @@
+/build/
+papero_data/
+*.o
+*.log
+
+# Single-header deps are downloaded at build time (see CMakeLists.txt)
+/third_party/httplib.h
+/third_party/nlohmann/

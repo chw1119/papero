@@ -1,0 +1,136 @@
+:root {
+  --green: #58cc02;
+  --green-d: #46a302;
+  --blue: #1cb0f6;
+  --red: #ff4b4b;
+  --gold: #ffc800;
+  --ink: #3c3c3c;
+  --muted: #777;
+  --line: #e5e5e5;
+  --bg: #f7f7f7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Segoe UI', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+.hidden { display: none !important; }
+
+/* ---- top bar ---- */
+#topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 20px; background: #fff; border-bottom: 2px solid var(--line);
+}
+.brand { font-size: 22px; font-weight: 800; color: var(--green); cursor: pointer; }
+.stats { display: flex; gap: 14px; align-items: center; }
+.stat { font-weight: 700; font-size: 16px; }
+.stat.streak { color: #ff9600; }
+.stat.xp { color: var(--gold); }
+.stat.hearts { color: var(--red); }
+
+button {
+  font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+  font-weight: 700; font-size: 15px; padding: 12px 18px;
+}
+.btn-primary {
+  background: var(--green); color: #fff; border-bottom: 4px solid var(--green-d);
+}
+.btn-primary:active { transform: translateY(2px); border-bottom-width: 2px; }
+.btn-primary:disabled { background: #b9b9b9; border-color: #9a9a9a; cursor: not-allowed; }
+.ghost { background: transparent; color: var(--muted); border: 2px solid var(--line); }
+.ghost:hover { color: var(--ink); }
+
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 80px; }
+
+/* ---- auth ---- */
+.auth-card {
+  max-width: 380px; margin: 8vh auto; background: #fff; padding: 32px;
+  border-radius: 18px; border: 2px solid var(--line); text-align: center;
+}
+.auth-card h1 { color: var(--green); margin: 0 0 4px; font-size: 30px; }
+.auth-card p.tag { color: var(--muted); margin: 0 0 24px; }
+.auth-card input {
+  width: 100%; padding: 14px; margin: 7px 0; border: 2px solid var(--line);
+  border-radius: 12px; font-size: 15px; font-family: inherit;
+}
+.auth-card input:focus { outline: none; border-color: var(--blue); }
+.auth-card .btn-primary { width: 100%; margin-top: 12px; }
+.switch { margin-top: 16px; color: var(--muted); font-size: 14px; }
+.switch a { color: var(--blue); font-weight: 700; cursor: pointer; }
+.err { color: var(--red); font-size: 14px; min-height: 18px; margin: 6px 0; }
+
+/* ---- course list ---- */
+.course {
+  background: #fff; border: 2px solid var(--line); border-radius: 18px;
+  padding: 18px 20px; margin-bottom: 20px;
+}
+.course-head { display: flex; gap: 14px; align-items: center; }
+.course-icon { font-size: 38px; }
+.course-head h2 { margin: 0; font-size: 19px; }
+.course-head .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.course-desc { color: #555; font-size: 14px; margin: 12px 0 16px; line-height: 1.5; }
+.lessons { display: flex; flex-wrap: wrap; gap: 12px; }
+.node {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: 96px; cursor: pointer;
+}
+.node .bubble {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 26px; background: var(--green); color: #fff;
+  border-bottom: 5px solid var(--green-d);
+}
+.node.done .bubble { background: var(--gold); border-bottom-color: #d8a900; }
+.node.locked .bubble { background: #ccc; border-bottom-color: #aaa; cursor: not-allowed; }
+.node .label { font-size: 12px; text-align: center; color: var(--muted); line-height: 1.3; }
+
+/* ---- lesson / quiz ---- */
+.lesson-wrap { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 24px; }
+.progress { height: 14px; background: var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 22px; }
+.progress > div { height: 100%; background: var(--green); width: 0; transition: width .3s; }
+.summary-box { background: #f0f9ff; border-left: 4px solid var(--blue); padding: 14px 16px; border-radius: 8px; margin-bottom: 18px; line-height: 1.6; }
+.summary-box h3 { margin: 0 0 8px; font-size: 15px; color: var(--blue); }
+.q-text { font-size: 19px; font-weight: 700; margin: 8px 0 18px; line-height: 1.5; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt {
+  text-align: left; background: #fff; border: 2px solid var(--line);
+  border-bottom-width: 4px; border-radius: 14px; padding: 14px 16px; font-size: 15px;
+}
+.opt:hover:not(:disabled) { background: #f0f9ff; }
+.opt.sel { border-color: var(--blue); background: #ddf4ff; }
+.opt.correct { border-color: var(--green); background: #d7ffb8; color: var(--green-d); }
+.opt.wrong { border-color: var(--red); background: #ffdfe0; color: var(--red); }
+.feedback { margin-top: 18px; padding: 14px 16px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+.feedback.ok { background: #d7ffb8; color: var(--green-d); }
+.feedback.no { background: #ffdfe0; color: var(--red); }
+.lesson-foot { display: flex; justify-content: flex-end; margin-top: 22px; }
+
+/* ---- result ---- */
+.result { text-align: center; background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 40px 24px; }
+.result .big { font-size: 56px; }
+.result h2 { margin: 12px 0; }
+.reward { display: flex; justify-content: center; gap: 28px; margin: 22px 0; }
+.reward .r { font-size: 15px; color: var(--muted); }
+.reward .r b { display: block; font-size: 26px; color: var(--gold); }
+
+/* ---- leaderboard ---- */
+.board { background: #fff; border: 2px solid var(--line); border-radius: 18px; overflow: hidden; }
+.board h2 { padding: 18px 20px; margin: 0; border-bottom: 2px solid var(--line); }
+.row { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: none; }
+.row .rank { width: 40px; font-weight: 800; color: var(--muted); }
+.row .name { flex: 1; font-weight: 600; }
+.row .pts { color: var(--gold); font-weight: 800; }
+.row.me { background: #f0f9ff; }
+.row.top1 .rank { color: var(--gold); }
+
+h2.section { margin: 4px 0 20px; }
+
+/* ---- toast ---- */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px;
+  font-weight: 600; z-index: 50;
+}

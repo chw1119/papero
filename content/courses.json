@@ -1,0 +1,202 @@
+{
+  "courses": [
+    {
+      "id": "transformer",
+      "title": "Attention Is All You Need",
+      "authors": "Vaswani et al. (2017)",
+      "field": "딥러닝 · 자연어처리",
+      "icon": "🧠",
+      "description": "RNN과 합성곱 없이 어텐션만으로 시퀀스를 처리하는 Transformer를 제안한 논문. 현대 LLM의 토대가 되었습니다.",
+      "lessons": [
+        {
+          "id": "l1",
+          "title": "왜 어텐션인가",
+          "xp": 20,
+          "summary": "기존 시퀀스 모델(RNN/LSTM)은 토큰을 순차적으로 처리해야 해서 병렬화가 어렵고, 멀리 떨어진 단어 사이의 의존성을 학습하기 힘들었습니다. Transformer는 순환(recurrence)을 완전히 제거하고 오직 **self-attention**만으로 입력 전체를 한 번에 바라봅니다.",
+          "explanation": "Self-attention은 한 토큰이 시퀀스 내 모든 토큰을 직접 참조하므로, 두 단어 사이의 경로 길이가 항상 1입니다. 덕분에 장거리 의존성 학습이 쉬워지고, 모든 위치를 동시에 계산할 수 있어 GPU 병렬화에 매우 유리합니다.",
+          "questions": [
+            {
+              "q": "Transformer가 RNN과 가장 크게 다른 점은?",
+              "options": ["합성곱을 사용한다", "순환 구조 없이 어텐션만 사용한다", "강화학습으로 훈련한다", "이미지 전용 모델이다"],
+              "answer": 1,
+              "explain": "Transformer는 recurrence를 제거하고 self-attention만으로 시퀀스를 처리합니다."
+            },
+            {
+              "q": "Self-attention이 장거리 의존성 학습에 유리한 이유는?",
+              "options": ["파라미터가 적어서", "임의의 두 위치 사이 경로 길이가 1이라서", "메모리를 적게 써서", "순차 처리가 빨라서"],
+              "answer": 1,
+              "explain": "모든 토큰이 서로를 직접 참조하므로 정보가 거치는 경로가 항상 1입니다."
+            },
+            {
+              "q": "RNN 대비 Transformer의 학습 측면 장점은?",
+              "options": ["완전한 병렬화가 가능하다", "데이터가 필요 없다", "라벨이 필요 없다", "항상 정확도가 100%다"],
+              "answer": 0,
+              "explain": "순차 의존이 없어 한 레이어의 모든 위치를 동시에 계산할 수 있습니다."
+            }
+          ]
+        },
+        {
+          "id": "l2",
+          "title": "Scaled Dot-Product & Multi-Head",
+          "xp": 25,
+          "summary": "어텐션은 Query(Q), Key(K), Value(V)로 계산합니다. Q와 K의 내적으로 유사도를 구한 뒤 √d_k로 나눠 스케일링하고, softmax로 가중치를 만들어 V를 가중합합니다: Attention(Q,K,V) = softmax(QKᵀ/√d_k)·V.",
+          "explanation": "√d_k로 나누는 이유는 차원이 커질수록 내적 값이 커져 softmax가 포화(gradient가 0에 가까워짐)되는 것을 막기 위함입니다. Multi-head attention은 여러 개의 어텐션을 병렬로 두어 서로 다른 표현 부분공간(subspace)을 동시에 학습하게 합니다.",
+          "questions": [
+            {
+              "q": "Scaled dot-product attention에서 √d_k로 나누는 이유는?",
+              "options": ["계산을 빠르게 하려고", "내적이 커져 softmax가 포화되는 것을 막으려고", "메모리 절약을 위해", "음수를 없애려고"],
+              "answer": 1,
+              "explain": "차원이 클수록 내적 분산이 커져 softmax gradient가 사라지므로 스케일링합니다."
+            },
+            {
+              "q": "어텐션 가중치를 만드는 함수는?",
+              "options": ["ReLU", "softmax", "sigmoid", "tanh"],
+              "answer": 1,
+              "explain": "QKᵀ/√d_k에 softmax를 적용해 합이 1인 가중치를 얻습니다."
+            },
+            {
+              "q": "Multi-head attention의 목적은?",
+              "options": ["파라미터를 0으로 만들기", "서로 다른 표현 부분공간을 동시에 학습", "입력 길이를 줄이기", "라벨을 생성하기"],
+              "answer": 1,
+              "explain": "여러 head가 각기 다른 관계/부분공간을 병렬로 포착합니다."
+            },
+            {
+              "q": "어텐션에서 실제로 가중합되는 대상은?",
+              "options": ["Query", "Key", "Value", "Positional encoding"],
+              "answer": 2,
+              "explain": "softmax 가중치를 Value(V)에 곱해 합칩니다."
+            }
+          ]
+        },
+        {
+          "id": "l3",
+          "title": "위치 인코딩과 전체 구조",
+          "xp": 25,
+          "summary": "어텐션 자체는 순서 정보를 모르기 때문에, 사인·코사인 함수 기반의 **positional encoding**을 입력 임베딩에 더해 위치 정보를 주입합니다. 전체 모델은 인코더-디코더 스택으로 구성되며 각 블록은 어텐션 + 피드포워드 + 잔차연결(residual) + LayerNorm으로 이루어집니다.",
+          "explanation": "디코더는 미래 토큰을 보지 못하도록 masked self-attention을 사용하고, 인코더 출력을 참조하는 cross-attention도 포함합니다. 잔차연결과 LayerNorm은 깊은 네트워크의 안정적 학습을 돕습니다.",
+          "questions": [
+            {
+              "q": "Positional encoding이 필요한 이유는?",
+              "options": ["어텐션은 토큰 순서를 모르기 때문", "메모리를 늘리려고", "softmax를 대체하려고", "라벨이 부족해서"],
+              "answer": 0,
+              "explain": "self-attention은 순서 불변이라 위치 정보를 따로 더해줘야 합니다."
+            },
+            {
+              "q": "디코더가 미래 토큰을 못 보게 하는 기법은?",
+              "options": ["dropout", "masked self-attention", "batch norm", "pooling"],
+              "answer": 1,
+              "explain": "마스킹으로 현재 위치 이후의 토큰에 어텐션하지 못하게 합니다."
+            },
+            {
+              "q": "각 서브레이어 주위에 쓰이는 안정화 기법 조합은?",
+              "options": ["잔차연결 + LayerNorm", "max pooling + ReLU", "dropout만", "softmax + sigmoid"],
+              "answer": 0,
+              "explain": "Add(residual) & Norm 구조가 깊은 스택의 학습을 안정화합니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resnet",
+      "title": "Deep Residual Learning (ResNet)",
+      "authors": "He et al. (2015)",
+      "field": "딥러닝 · 컴퓨터비전",
+      "icon": "🏗️",
+      "description": "잔차 연결(residual connection)로 152층짜리 초심층 신경망의 학습을 가능하게 한 논문. ImageNet에서 우승했습니다.",
+      "lessons": [
+        {
+          "id": "l1",
+          "title": "성능 저하 문제",
+          "xp": 20,
+          "summary": "네트워크를 깊게 쌓을수록 더 좋아질 것 같지만, 실제로는 일정 깊이를 넘으면 훈련 오차마저 증가하는 **degradation(성능 저하)** 문제가 나타났습니다. 이는 과적합이 아니라 최적화 자체가 어려워지는 현상입니다.",
+          "explanation": "이론적으로 더 깊은 모델은 얕은 모델에 항등 매핑(identity) 레이어를 더한 것으로 표현할 수 있어 최소한 같은 성능은 내야 합니다. 하지만 일반적인 적층 구조로는 솔버가 그 해를 잘 찾지 못했습니다.",
+          "questions": [
+            {
+              "q": "Degradation 문제란?",
+              "options": ["깊은 모델의 훈련 오차가 오히려 커지는 현상", "데이터가 부족한 현상", "과적합", "GPU 메모리 부족"],
+              "answer": 0,
+              "explain": "깊이가 늘면 훈련 오차까지 증가하는 최적화 난이도 문제입니다."
+            },
+            {
+              "q": "Degradation은 무엇이 원인이 아니다?",
+              "options": ["최적화 난이도", "과적합", "깊이 증가", "항등 매핑 학습 실패"],
+              "answer": 1,
+              "explain": "훈련 오차도 커지므로 과적합(테스트만 나빠짐)이 아닙니다."
+            }
+          ]
+        },
+        {
+          "id": "l2",
+          "title": "잔차 블록의 아이디어",
+          "xp": 25,
+          "summary": "원하는 매핑 H(x)를 직접 학습하는 대신, 잔차 F(x) = H(x) − x 를 학습하고 출력은 F(x) + x 로 둡니다. 입력 x를 그대로 더하는 **skip connection** 덕분에, 필요하면 F(x)=0으로 만들어 항등 매핑을 쉽게 표현할 수 있습니다.",
+          "explanation": "skip connection은 추가 파라미터가 거의 없고, 역전파 시 gradient가 단축 경로로 흘러 vanishing gradient를 완화합니다. 이로써 100층이 넘는 네트워크도 안정적으로 학습됩니다.",
+          "questions": [
+            {
+              "q": "ResNet 블록이 실제로 학습하는 것은?",
+              "options": ["H(x) 전체", "잔차 F(x) = H(x) − x", "x의 역행렬", "softmax 분포"],
+              "answer": 1,
+              "explain": "출력은 F(x)+x이며 블록은 잔차 F(x)를 학습합니다."
+            },
+            {
+              "q": "Skip connection의 효과가 아닌 것은?",
+              "options": ["항등 매핑을 쉽게 표현", "gradient 흐름 개선", "파라미터를 크게 늘림", "초심층 학습 가능"],
+              "answer": 2,
+              "explain": "skip connection은 파라미터 추가가 거의 없습니다."
+            },
+            {
+              "q": "F(x)=0이 되면 블록의 출력은?",
+              "options": ["0", "x (항등 매핑)", "무한대", "softmax(x)"],
+              "answer": 1,
+              "explain": "출력 F(x)+x = x 가 되어 항등 매핑이 됩니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bert",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers",
+      "authors": "Devlin et al. (2018)",
+      "field": "자연어처리",
+      "icon": "📖",
+      "description": "양방향 문맥을 사전학습하는 BERT를 제안. Masked LM과 Next Sentence Prediction으로 다양한 NLP 과제의 SOTA를 갱신했습니다.",
+      "lessons": [
+        {
+          "id": "l1",
+          "title": "양방향 사전학습",
+          "xp": 25,
+          "summary": "기존 언어모델은 좌→우 또는 우→좌 한 방향만 봤습니다. BERT는 **Masked Language Model(MLM)** 로 입력의 일부 토큰을 가린 뒤 양쪽 문맥을 모두 사용해 가린 단어를 예측합니다. 덕분에 진정한 양방향 표현을 학습합니다.",
+          "explanation": "보통 입력 토큰의 15%를 마스킹합니다. 추가로 Next Sentence Prediction(NSP)으로 두 문장이 이어지는지 예측해 문장 간 관계도 학습합니다. 사전학습 후에는 소량 데이터로 fine-tuning만 하면 됩니다.",
+          "questions": [
+            {
+              "q": "BERT의 핵심 사전학습 과제는?",
+              "options": ["이미지 분류", "Masked Language Model", "강화학습", "회귀"],
+              "answer": 1,
+              "explain": "가린 토큰을 양방향 문맥으로 예측하는 MLM이 핵심입니다."
+            },
+            {
+              "q": "BERT가 '양방향'이라는 의미는?",
+              "options": ["좌우 문맥을 모두 사용", "두 GPU를 쓴다", "양쪽으로 출력한다", "두 언어를 쓴다"],
+              "answer": 0,
+              "explain": "마스킹 덕분에 좌우 문맥을 동시에 활용할 수 있습니다."
+            },
+            {
+              "q": "BERT가 보통 마스킹하는 토큰 비율은?",
+              "options": ["1%", "15%", "50%", "100%"],
+              "answer": 1,
+              "explain": "입력 토큰의 약 15%를 가립니다."
+            },
+            {
+              "q": "사전학습된 BERT를 특정 과제에 쓰는 방법은?",
+              "options": ["처음부터 재학습", "소량 데이터로 fine-tuning", "규칙 기반 변환", "사용 불가"],
+              "answer": 1,
+              "explain": "사전학습 후 적은 데이터로 fine-tuning만 하면 됩니다."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

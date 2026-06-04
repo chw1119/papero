@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>papero · 논문을 게임처럼</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header id="topbar" class="hidden">
+    <div class="brand" onclick="go('courses')">📚 papero</div>
+    <div class="stats">
+      <span class="stat streak" title="연속 학습">🔥 <b id="s-streak">0</b></span>
+      <span class="stat xp" title="경험치">⭐ <b id="s-xp">0</b></span>
+      <span class="stat hearts" title="하트">❤️ <b id="s-hearts">5</b></span>
+      <button class="ghost" onclick="go('board')">랭킹</button>
+      <button class="ghost" onclick="logout()">로그아웃</button>
+    </div>
+  </header>
+
+  <main id="app"><!-- views render here --></main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
